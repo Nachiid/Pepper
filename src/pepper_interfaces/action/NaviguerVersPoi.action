@@ -1,7 +1,0 @@
-string poi_id
----
-bool succes
-string message
----
-float32 distance_restante
-string etat
