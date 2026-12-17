@@ -1,0 +1,4 @@
+string page
+string poi_id
+---
+bool success
