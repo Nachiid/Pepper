@@ -8,61 +8,29 @@ Le projet tourne sous **ROS 2**. Ce dépôt est un **gabarit** : tous les fichie
 
 ```mermaid
 flowchart LR
-  Pepper[["Robot Pepper (topics réels)"]]
-  TabletteWeb[["Tablette de Pepper (navigateur)"]]
-  IR["pepper_interface_robot<br/>Interface robot"]
-  PER["pepper_perception<br/>Perception"]
-  MAP["pepper_cartographie<br/>Carte"]
-  LOC["pepper_localisation<br/>Localisation"]
-  NAV["pepper_navigation<br/>Navigation"]
-  DIA["pepper_dialogue<br/>Dialogue"]
-  GES["pepper_gestes<br/>Gestes"]
-  TAB["pepper_tablette<br/>Tablette"]
-  SUP["pepper_superviseur<br/>Superviseur + santé"]
-  Pepper -->|"/odom, /joint_states, /laser/srd_front/scan, /pepper_robot/camera/front/image_raw"| IR
-  Pepper -->|"/tf, /tf_static"| LOC
-  Pepper -->|"/tf, /tf_static"| PER
-  Pepper -->|"/tf, /tf_static"| GES
-  IR -->|"/cmd_vel, /move_base_simple/goal"| Pepper
-  IR -->|"/text_to_speech"| Pepper
-  IR -->|"/pepper_robot/pose/joint_angles, /pepper_robot/pose/joint_stiffness"| Pepper
-  IR -->|"/capteurs/camera_frontale, /capteurs/laser"| PER
-  IR -->|"/capteurs/laser, /capteurs/odometrie"| LOC
-  IR -->|"/capteurs/laser, /capteurs/odometrie"| MAP
-  IR -->|"/capteurs/etat_articulations"| GES
-  IR -->|"/diagnostics"| SUP
-  LOC -->|"/diagnostics"| SUP
-  NAV -->|"/diagnostics"| SUP
-  MAP -->|"/carte"| LOC
-  MAP -->|"/carte"| NAV
-  LOC -->|"/localisation/pose"| MAP
-  LOC -->|"/localisation/pose"| NAV
-  LOC -->|"/localisation/pose"| GES
-  PER -->|"/perception/code_barres"| LOC
+  Pepper[["Robot Pepper"]]
+  Tab[["Tablette de Pepper"]]
+  IR["Interface robot"]
+  PER["Perception"]
+  LOC["Carte et localisation"]
+  NAV["Navigation"]
+  SUP["Superviseur<br/>(cerveau + sécurité)"]
+  INT["Interaction<br/>dialogue, gestes, tablette"]
+  Pepper -->|"/odom, /joint_states, /laser/srd_front/scan,<br/>/pepper_robot/camera/front/image_raw, /tf"| IR
+  IR -->|"/cmd_vel, /move_base_simple/goal, /text_to_speech,<br/>/pepper_robot/pose/joint_angles, joint_stiffness"| Pepper
+  IR -->|"/capteurs/*"| PER
+  IR -->|"/capteurs/*"| LOC
+  PER -->|"/perception/*"| SUP
   PER -->|"/perception/obstacles"| NAV
-  PER -->|"/perception/visiteur, /perception/code_barres"| SUP
-  PER -->|"/perception/visiteur"| GES
-  NAV -->|"/navigation/but, /navigation/cmd_vel_securise"| IR
-  NAV -->|"/navigation/etat"| SUP
-  NAV -->|"/navigation/etat"| TAB
-  SUP -->|"action /navigation/naviguer_vers_poi"| NAV
-  SUP -->|"action /gestes/pointer_vers"| GES
-  SUP -->|"/mission/etat, services /dialogue/dire et /dialogue/decrire_oeuvre"| DIA
-  SUP -->|"/mission/etat, service /tablette/afficher"| TAB
-  SUP -->|"/systeme/arret_urgence"| NAV
-  SUP -->|"/systeme/arret_urgence"| IR
-  DIA -->|"/dialogue/parole"| IR
-  DIA -->|"/dialogue/intention"| SUP
-  TAB -->|"/tablette/entree_visiteur"| DIA
-  GES -->|"/animation/commande_articulations, /animation/raideur"| IR
-  MAP -.->|"services /cartographie/obtenir_poi, lister_pois, sauvegarder_poi"| NAV
-  MAP -.->|"services /cartographie/obtenir_poi, lister_pois"| SUP
-  MAP -.->|"services /cartographie/obtenir_poi, lister_pois"| DIA
-  MAP -.->|"service /cartographie/lister_pois"| TAB
-  TAB <-->|"HTTP + WebSocket"| TabletteWeb
+  LOC -->|"/carte, /localisation/pose"| NAV
+  SUP -->|"naviguer_vers_poi"| NAV
+  NAV -->|"/navigation/but, /cmd_vel_securise"| IR
+  SUP <-->|"/mission/etat, /dialogue/intention"| INT
+  INT -->|"/dialogue/parole, /animation/*"| IR
+  INT <-->|"HTTP + WebSocket"| Tab
 ```
 
-Traits pleins : topics. Traits pointillés : services et actions.
+Vue simplifiée : une flèche par échange important. Le détail complet (tous les topics, services et actions) est dans les tableaux ci-dessous.
 
 ## Architecture en couches
 
